@@ -21,7 +21,7 @@ form.search{width:min(584px,100%);display:flex;align-items:center;gap:12px;heigh
 form.search:hover,form.search:focus-within{box-shadow:0 1px 6px rgba(32,33,36,.28);border-color:transparent}
 form.search svg{flex:none;fill:var(--sub)}
 form.search input{flex:1;border:0;outline:0;background:none;color:var(--ink);font:16px inherit;font-family:inherit;height:100%}
-.grid{margin-top:36px;display:grid;grid-template-columns:repeat(5,112px);justify-content:center;gap:4px}
+.grid{margin-top:36px;display:grid;grid-template-columns:repeat(var(--cols,5),112px);justify-content:center;gap:4px}
 @media(max-width:620px){.grid{grid-template-columns:repeat(auto-fill,112px);width:100%}}
 .tile{position:relative;width:112px;height:112px;border-radius:8px;display:flex;flex-direction:column;align-items:center;padding-top:16px;color:var(--ink);text-decoration:none;cursor:pointer;user-select:none}
 .tile:hover,.tile:focus-visible{background:var(--hover);outline:0}
@@ -30,7 +30,7 @@ form.search input{flex:1;border:0;outline:0;background:none;color:var(--ink);fon
 .ic{width:48px;height:48px;border-radius:50%;background:var(--chip);display:grid;place-items:center;overflow:hidden}
 .ic img{width:24px;height:24px}
 .ic b{font-size:20px;font-weight:500;color:var(--sub)}
-.name{margin-top:12px;width:100%;padding:0 8px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name{margin-top:12px;font-size:13px;width:100%;padding:0 8px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .more{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;border-radius:50%;background:none;color:var(--sub);font-size:18px;line-height:1;cursor:pointer;opacity:0}
 .tile:hover .more,.more:focus-visible{opacity:1}
 .more:hover{background:var(--hover)}
@@ -68,6 +68,16 @@ const DEFAULTS = [
   {name: 'Gmail', url: 'https://mail.google.com/'}
 ];
 const MAX = 20;
+const G = 'https://ssl.gstatic.com/images/branding/product/2x/';
+const ICONS = {
+  'calendar.google.com': () => 'https://ssl.gstatic.com/calendar/images/dynamiclogo_2020q4/calendar_' + new Date().getDate() + '_2x.png',
+  'drive.google.com': () => G + 'drive_2020q4_48dp.png',
+  'mail.google.com': () => G + 'gmail_2020q4_48dp.png',
+  'docs.google.com': () => G + 'docs_2020q4_48dp.png',
+  'sheets.google.com': () => G + 'sheets_2020q4_48dp.png',
+  'meet.google.com': () => G + 'meet_2020q4_48dp.png'
+};
+function iconFor(h) { return ICONS[h] ? ICONS[h]() : 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(h) + '&sz=64'; }
 const grid = document.getElementById('grid');
 let list = load();
 let dragFrom = null;
@@ -96,12 +106,14 @@ function render() {
     const h = host(s.url);
     const letter = esc((s.name || h || '?').trim().charAt(0).toUpperCase());
     return `<a class="tile" href="${esc(s.url)}" draggable="true" data-i="${i}" title="${esc(s.name || h)}">
-      <span class="ic"><img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(h)}&sz=64" alt="" data-l="${letter}"></span>
+      <span class="ic"><img src="${esc(iconFor(h))}" alt="" data-l="${letter}"></span>
       <span class="name">${esc(s.name || h)}</span>
       <button class="more" type="button" data-i="${i}" aria-label="More actions for ${esc(s.name || h)}">&#8942;</button>
     </a>`;
   }).join('') + (list.length < MAX ? `<a class="tile" href="#" id="add" role="button">
       <span class="ic"><b style="font-size:26px;font-weight:300">+</b></span><span class="name">Add shortcut</span></a>` : '');
+  const n = list.length + (list.length < MAX ? 1 : 0);
+  grid.style.setProperty('--cols', Math.min(8, Math.max(1, n <= 6 ? n : Math.ceil(n / 2))));
   for (const img of grid.querySelectorAll('img')) {
     img.addEventListener('error', () => { img.replaceWith(Object.assign(document.createElement('b'), {textContent: img.dataset.l})); }, {once: true});
   }
