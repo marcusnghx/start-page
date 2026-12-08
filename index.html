@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New tab</title>
+<meta name="claude:search" content="A browser start page with a Google search box and a grid of round shortcut tiles, like Chrome's New Tab page. Tiles can be dragged to reorder, added, edited and removed, and the changes are remembered in this browser.">
+<style>
+/*
+VOICE: quiet utility, like Chrome's own New Tab page
+IDEA: Chrome's shortcut grid
+PICTURE: the tile grid and search box are the page
+COLOUR and TYPE: white or near-black ground, grey tile circles, Google blue focus; system sans
+LAYOUT: centred column, search box then tiles, five per row
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fff,#202124);--ink:light-dark(#202124,#e8eaed);--sub:light-dark(#5f6368,#9aa0a6);--chip:light-dark(#f1f3f4,#35363a);--hover:light-dark(rgba(32,33,36,.06),rgba(232,234,237,.08));--line:light-dark(#dfe1e5,#5f6368);--blue:light-dark(#1a73e8,#8ab4f8);--card:light-dark(#fff,#2d2e31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:18vh 16px 40px}
+form.search{width:min(584px,100%);display:flex;align-items:center;gap:12px;height:48px;padding:0 18px;border:1px solid var(--line);border-radius:24px;background:var(--card)}
+form.search:hover,form.search:focus-within{box-shadow:0 1px 6px rgba(32,33,36,.28);border-color:transparent}
+form.search svg{flex:none;fill:var(--sub)}
+form.search input{flex:1;border:0;outline:0;background:none;color:var(--ink);font:16px inherit;font-family:inherit;height:100%}
+.grid{margin-top:36px;display:grid;grid-template-columns:repeat(5,112px);justify-content:center;gap:4px}
+@media(max-width:620px){.grid{grid-template-columns:repeat(auto-fill,112px);width:100%}}
+.tile{position:relative;width:112px;height:112px;border-radius:8px;display:flex;flex-direction:column;align-items:center;padding-top:16px;color:var(--ink);text-decoration:none;cursor:pointer;user-select:none}
+.tile:hover,.tile:focus-visible{background:var(--hover);outline:0}
+.tile.dragging{opacity:.35}
+.tile.over{background:var(--hover);box-shadow:inset 0 0 0 2px var(--blue)}
+.ic{width:48px;height:48px;border-radius:50%;background:var(--chip);display:grid;place-items:center;overflow:hidden}
+.ic img{width:24px;height:24px}
+.ic b{font-size:20px;font-weight:500;color:var(--sub)}
+.name{margin-top:12px;width:100%;padding:0 8px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;border-radius:50%;background:none;color:var(--sub);font-size:18px;line-height:1;cursor:pointer;opacity:0}
+.tile:hover .more,.more:focus-visible{opacity:1}
+.more:hover{background:var(--hover)}
+.menu{position:fixed;z-index:5;background:var(--card);border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.25);padding:6px 0;min-width:150px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:inherit;padding:9px 18px;cursor:pointer}
+.menu button:hover{background:var(--hover)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;z-index:9}
+.dlg{background:var(--card);border-radius:8px;padding:22px 24px 18px;width:min(380px,92vw);box-shadow:0 4px 24px rgba(0,0,0,.3)}
+.dlg h2{margin:0 0 18px;font-size:16px;font-weight:500}
+.dlg label{display:block;font-size:12px;color:var(--sub);margin:0 0 4px}
+.dlg input{width:100%;font:16px inherit;font-family:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:4px;background:none;color:var(--ink);margin-bottom:14px}
+.dlg input:focus{outline:2px solid var(--blue);border-color:transparent}
+.row{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.row button{font:500 14px inherit;font-family:inherit;padding:8px 16px;border-radius:4px;cursor:pointer;border:1px solid var(--line);background:none;color:var(--blue)}
+.row button.go{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+.row button:disabled{opacity:.5;cursor:default}
+.undo{position:fixed;left:24px;bottom:24px;background:#323232;color:#fff;border-radius:4px;padding:12px 16px;display:flex;gap:18px;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.undo button{background:none;border:0;color:#8ab4f8;font:500 14px inherit;font-family:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<form class="search" id="search" role="search">
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>
+  <input id="q" name="q" type="search" placeholder="Search Google or type a URL" autocomplete="off" autofocus aria-label="Search Google or type a URL">
+</form>
+<div class="grid" id="grid"></div>
+<script>
+{
+const KEY = 'startpage-shortcuts-v1';
+const DEFAULTS = [
+  {name: 'eLearn', url: 'https://elearn.smu.edu.sg/'},
+  {name: 'YouTube', url: 'https://www.youtube.com/'},
+  {name: 'Google Calendar', url: 'https://calendar.google.com/'},
+  {name: 'Drive', url: 'https://drive.google.com/'},
+  {name: 'Gmail', url: 'https://mail.google.com/'}
+];
+const MAX = 20;
+const grid = document.getElementById('grid');
+let list = load();
+let dragFrom = null;
+let menuEl = null;
+
+function load() {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY));
+    if (Array.isArray(v)) return v.filter(s => s && typeof s.url === 'string');
+  } catch (e) {}
+  return DEFAULTS.map(s => ({...s}));
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function host(u) { try { return new URL(u).hostname; } catch (e) { return ''; } }
+function fixUrl(u) {
+  u = u.trim();
+  if (!u) return '';
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
+  try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch (e) { return ''; }
+}
+
+function render() {
+  closeMenu();
+  grid.innerHTML = list.map((s, i) => {
+    const h = host(s.url);
+    const letter = esc((s.name || h || '?').trim().charAt(0).toUpperCase());
+    return `<a class="tile" href="${esc(s.url)}" draggable="true" data-i="${i}" title="${esc(s.name || h)}">
+      <span class="ic"><img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(h)}&sz=64" alt="" data-l="${letter}"></span>
+      <span class="name">${esc(s.name || h)}</span>
+      <button class="more" type="button" data-i="${i}" aria-label="More actions for ${esc(s.name || h)}">&#8942;</button>
+    </a>`;
+  }).join('') + (list.length < MAX ? `<a class="tile" href="#" id="add" role="button">
+      <span class="ic"><b style="font-size:26px;font-weight:300">+</b></span><span class="name">Add shortcut</span></a>` : '');
+  for (const img of grid.querySelectorAll('img')) {
+    img.addEventListener('error', () => { img.replaceWith(Object.assign(document.createElement('b'), {textContent: img.dataset.l})); }, {once: true});
+  }
+}
+
+grid.addEventListener('click', e => {
+  const more = e.target.closest('.more');
+  if (more) { e.preventDefault(); e.stopPropagation(); openMenu(more, +more.dataset.i); return; }
+  if (e.target.closest('#add')) { e.preventDefault(); openDialog(-1); }
+});
+
+/* drag to reorder */
+grid.addEventListener('dragstart', e => {
+  const t = e.target.closest('.tile[data-i]');
+  if (!t) return;
+  dragFrom = +t.dataset.i;
+  t.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', String(dragFrom));
+});
+grid.addEventListener('dragover', e => {
+  if (dragFrom === null) return;
+  const t = e.target.closest('.tile[data-i]');
+  if (!t) return;
+  e.preventDefault();
+  for (const o of grid.querySelectorAll('.over')) if (o !== t) o.classList.remove('over');
+  if (+t.dataset.i !== dragFrom) t.classList.add('over');
+});
+grid.addEventListener('dragleave', e => { const t = e.target.closest('.tile'); if (t && !t.contains(e.relatedTarget)) t.classList.remove('over'); });
+grid.addEventListener('drop', e => {
+  const t = e.target.closest('.tile[data-i]');
+  if (!t || dragFrom === null) return;
+  e.preventDefault();
+  const to = +t.dataset.i;
+  if (to !== dragFrom) { const [m] = list.splice(dragFrom, 1); list.splice(to, 0, m); save(); }
+  dragFrom = null;
+  render();
+});
+grid.addEventListener('dragend', () => { dragFrom = null; for (const o of grid.querySelectorAll('.dragging,.over')) o.classList.remove('dragging', 'over'); });
+
+/* tile menu */
+function openMenu(btn, i) {
+  closeMenu();
+  const r = btn.getBoundingClientRect();
+  menuEl = document.createElement('div');
+  menuEl.className = 'menu';
+  menuEl.innerHTML = '<button type="button" data-a="edit">Edit shortcut</button><button type="button" data-a="remove">Remove</button>';
+  document.body.appendChild(menuEl);
+  const left = Math.min(r.left, innerWidth - menuEl.offsetWidth - 8);
+  menuEl.style.left = Math.max(8, left) + 'px';
+  menuEl.style.top = (r.bottom + 4) + 'px';
+  menuEl.addEventListener('click', ev => {
+    const a = ev.target.closest('button')?.dataset.a;
+    closeMenu();
+    if (a === 'edit') openDialog(i);
+    if (a === 'remove') removeAt(i);
+  });
+}
+function closeMenu() { if (menuEl) { menuEl.remove(); menuEl = null; } }
+document.addEventListener('click', e => { if (menuEl && !menuEl.contains(e.target)) closeMenu(); });
+
+/* remove with undo */
+let undoTimer = null;
+function removeAt(i) {
+  const gone = list.splice(i, 1)[0];
+  save(); render();
+  document.querySelector('.undo')?.remove();
+  clearTimeout(undoTimer);
+  const bar = document.createElement('div');
+  bar.className = 'undo';
+  bar.innerHTML = '<span>Shortcut removed</span><button type="button">Undo</button>';
+  bar.querySelector('button').onclick = () => { list.splice(i, 0, gone); save(); render(); bar.remove(); };
+  document.body.appendChild(bar);
+  undoTimer = setTimeout(() => bar.remove(), 8000);
+}
+
+/* add / edit dialog */
+function openDialog(i) {
+  closeMenu();
+  const s = i >= 0 ? list[i] : {name: '', url: ''};
+  const sc = document.createElement('div');
+  sc.className = 'scrim';
+  sc.innerHTML = `<form class="dlg"><h2>${i >= 0 ? 'Edit shortcut' : 'Add shortcut'}</h2>
+    <label for="fn">Name</label><input id="fn" maxlength="60" value="${esc(s.name)}">
+    <label for="fu">URL</label><input id="fu" inputmode="url" value="${esc(s.url)}">
+    <div class="row"><button type="button" data-x>Cancel</button><button class="go" type="submit">Done</button></div></form>`;
+  document.body.appendChild(sc);
+  const f = sc.querySelector('form'), fn = sc.querySelector('#fn'), fu = sc.querySelector('#fu'), go = sc.querySelector('.go');
+  const check = () => { go.disabled = !fixUrl(fu.value); };
+  fu.addEventListener('input', check); check();
+  (i >= 0 ? fn : fn).focus();
+  const close = () => sc.remove();
+  sc.addEventListener('click', e => { if (e.target === sc || e.target.hasAttribute('data-x')) close(); });
+  sc.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const url = fixUrl(fu.value);
+    if (!url) return;
+    const item = {name: fn.value.trim() || host(url), url};
+    if (i >= 0) list[i] = item; else list.push(item);
+    save(); render(); close();
+  });
+}
+
+/* search box: URL goes straight there, anything else searches Google */
+document.getElementById('search').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = document.getElementById('q').value.trim();
+  if (!v) return;
+  const looksUrl = !/\s/.test(v) && /^(https?:\/\/)?[^\s/]+\.[a-z]{2,}(\/.*)?$/i.test(v);
+  location.href = looksUrl ? fixUrl(v) : 'https://www.google.com/search?q=' + encodeURIComponent(v);
+});
+
+render();
+}
+</script>
+</body>
+</html>
