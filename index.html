@@ -13,7 +13,7 @@ PICTURE: the tile grid and search box are the page
 COLOUR and TYPE: white or near-black ground, grey tile circles, Google blue focus; system sans
 LAYOUT: centred column, search box then tiles, five per row
 */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#202124);--ink:light-dark(#202124,#e8eaed);--sub:light-dark(#5f6368,#9aa0a6);--chip:light-dark(#f1f3f4,#35363a);--hover:light-dark(rgba(32,33,36,.06),rgba(232,234,237,.08));--line:light-dark(#dfe1e5,#5f6368);--blue:light-dark(#1a73e8,#8ab4f8);--card:light-dark(#fff,#2d2e31)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#202124);--ink:light-dark(#202124,#e8eaed);--sub:light-dark(#5f6368,#9aa0a6);--chip:light-dark(#eaf0f9,#35363a);--hover:light-dark(rgba(32,33,36,.06),rgba(232,234,237,.08));--line:light-dark(#dfe1e5,#5f6368);--blue:light-dark(#1a73e8,#8ab4f8);--card:light-dark(#fff,#2d2e31)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:18vh 16px 40px}
@@ -70,9 +70,9 @@ const DEFAULTS = [
 const MAX = 20;
 const G = 'https://ssl.gstatic.com/images/branding/product/2x/';
 const ICONS = {
-  'calendar.google.com': () => 'https://ssl.gstatic.com/calendar/images/dynamiclogo_2020q4/calendar_' + new Date().getDate() + '_2x.png',
-  'drive.google.com': () => G + 'drive_2020q4_48dp.png',
-  'mail.google.com': () => G + 'gmail_2020q4_48dp.png',
+  'calendar.google.com': () => 'https://calendar.google.com/googlecalendar/images/favicons_2026/calendar_' + String(new Date().getDate()).padStart(2, '0') + '_256.ico',
+  'drive.google.com': () => 'https://ssl.gstatic.com/docs/doclist/images/drive_favicon_2026_32dp.png',
+  'mail.google.com': () => 'https://ssl.gstatic.com/ui/v1/icons/mail/images/favicon_gmail_2026_v2.ico',
   'docs.google.com': () => G + 'docs_2020q4_48dp.png',
   'sheets.google.com': () => G + 'sheets_2020q4_48dp.png',
   'meet.google.com': () => G + 'meet_2020q4_48dp.png'
