@@ -11,7 +11,7 @@ VOICE: quiet utility, like Chrome's own New Tab page
 IDEA: Chrome's shortcut grid
 PICTURE: the tile grid and search box are the page
 COLOUR and TYPE: white or near-black ground, grey tile circles, Google blue focus; system sans
-LAYOUT: centred column, search box then tiles, five per row
+LAYOUT: centred column, search box then tiles, one row up to eight like Chrome
 */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#202124);--ink:light-dark(#202124,#e8eaed);--sub:light-dark(#5f6368,#9aa0a6);--chip:light-dark(#eaf0f9,#35363a);--hover:light-dark(rgba(32,33,36,.06),rgba(232,234,237,.08));--line:light-dark(#dfe1e5,#5f6368);--blue:light-dark(#1a73e8,#8ab4f8);--card:light-dark(#fff,#2d2e31)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -65,7 +65,8 @@ const DEFAULTS = [
   {name: 'YouTube', url: 'https://www.youtube.com/'},
   {name: 'Google Calendar', url: 'https://calendar.google.com/'},
   {name: 'Drive', url: 'https://drive.google.com/'},
-  {name: 'Gmail', url: 'https://mail.google.com/'}
+  {name: 'Gmail', url: 'https://mail.google.com/'},
+  {name: 'LeetCode', url: 'https://leetcode.com/'}
 ];
 const MAX = 20;
 const G = 'https://ssl.gstatic.com/images/branding/product/2x/';
@@ -113,7 +114,7 @@ function render() {
   }).join('') + (list.length < MAX ? `<a class="tile" href="#" id="add" role="button">
       <span class="ic"><b style="font-size:26px;font-weight:300">+</b></span><span class="name">Add shortcut</span></a>` : '');
   const n = list.length + (list.length < MAX ? 1 : 0);
-  grid.style.setProperty('--cols', Math.min(8, Math.max(1, n <= 6 ? n : Math.ceil(n / 2))));
+  grid.style.setProperty('--cols', Math.min(8, Math.max(1, n <= 8 ? n : Math.ceil(n / 2))));
   for (const img of grid.querySelectorAll('img')) {
     img.addEventListener('error', () => { img.replaceWith(Object.assign(document.createElement('b'), {textContent: img.dataset.l})); }, {once: true});
   }
